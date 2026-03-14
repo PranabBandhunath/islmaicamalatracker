@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>আমার দৈনিক আমল</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B5E35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="দৈনিক আমল">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { font-family:'Hind Siliguri',sans-serif; background:#F0F4F1; color:#1A1A1A; }
+
+/* PASSWORD GATE */
+.pw-gate { position:fixed; inset:0; background:linear-gradient(135deg,#0D3B1F,#1B5E35,#2E7D52); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; }
+.pw-box { background:rgba(255,255,255,0.97); border-radius:24px; padding:36px 28px; max-width:360px; width:100%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.pw-moon { font-size:56px; margin-bottom:10px; }
+.pw-title { font-family:'Amiri',serif; font-size:26px; color:#1B5E35; font-weight:700; margin-bottom:6px; }
+.pw-sub { font-size:13px; color:#777; margin-bottom:24px; line-height:1.6; }
+.pw-input { width:100%; padding:14px 18px; border:2px solid #E0E0E0; border-radius:12px; font-size:18px; font-family:'Hind Siliguri',sans-serif; text-align:center; letter-spacing:3px; outline:none; transition:border .2s; margin-bottom:12px; }
+.pw-input:focus { border-color:#1B5E35; }
+.pw-input.error { border-color:#C62828; animation:shake .4s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+.pw-btn { width:100%; padding:15px; background:linear-gradient(135deg,#1B5E35,#2E7D52); color:#FFD54F; border:none; border-radius:12px; font-size:17px; font-weight:700; cursor:pointer; font-family:'Hind Siliguri',sans-serif; margin-bottom:14px; }
+.pw-err { color:#C62828; font-size:13px; min-height:18px; margin-bottom:8px; }
+.pw-footer { font-size:11px; color:#BDBDBD; margin-top:10px; }
+
+/* HEADER */
+.header { background:#1B5E35; padding:14px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.h-icon { font-size:30px; }
+.h-text h1 { font-family:'Amiri',serif; font-size:22px; color:#FFF8DC; }
+.h-text p  { font-size:11px; color:rgba(255,248,220,0.6); }
+.h-date { margin-left:auto; background:rgba(255,255,255,0.1); border:1px solid rgba(255,248,220,0.2); border-radius:9px; padding:7px 11px; color:#FFF8DC; font-size:11px; text-align:right; line-height:1.6; }
+
+/* CITY BAR */
+.city-bar { background:#2E7D52; padding:9px 16px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.city-lbl { color:#FFF8DC; font-size:13px; font-weight:600; }
+.city-sel { padding:6px 11px; border-radius:8px; border:1px solid rgba(255,248,220,0.3); background:rgba(255,255,255,0.15); color:#FFF8DC; font-size:13px; font-family:'Hind Siliguri',sans-serif; outline:none; cursor:pointer; }
+.city-sel option { background:#1B5E35; color:white; }
+.status { display:flex; align-items:center; gap:6px; background:rgba(0,0,0,0.15); border-radius:20px; padding:4px 10px; }
+.sdot { width:8px; height:8px; border-radius:50%; background:#aaa; }
+.sdot.ok { background:#69F0AE; }
+.sdot.err { background:#FF6B6B; }
+.sdot.spin { background:#FFD54F; animation:blink .7s infinite; }
+@keyframes blink { 50%{opacity:.3;} }
+.stxt { font-size:11px; color:rgba(255,248,220,.8); }
+
+/* GOLD LINE */
+.gline { height:3px; background:linear-gradient(90deg,#1B5E35,#D4AF37,#FFF8DC,#D4AF37,#1B5E35); }
+
+/* PRAYER STRIP */
+.p-strip { background:#0D3B1F; padding:9px 12px; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+.p-strip::-webkit-scrollbar { display:none; }
+.ps { flex-shrink:0; min-width:75px; padding:8px 8px; border-radius:10px; background:rgba(255,255,255,0.06); border:1.5px solid rgba(212,175,55,.2); text-align:center; cursor:pointer; transition:all .2s; position:relative; user-select:none; }
+.ps:hover { border-color:rgba(212,175,55,.5); }
+.ps.active { background:rgba(212,175,55,.18); border-color:#D4AF37; }
+.ps.done   { background:rgba(76,175,125,.2); border-color:#4CAF7D; }
+.ps.has-alarm::after { content:'🔔'; position:absolute; top:2px; right:3px; font-size:9px; }
+.ps-name { display:block; font-size:11px; color:#D4AF37; font-weight:600; }
+.ps-time { display:block; font-size:14px; color:#fff; font-weight:700; margin:3px 0 2px; }
+.ps-dot  { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.15); margin:0 auto; }
+.ps.done .ps-dot { background:#69F0AE; box-shadow:0 0 6px rgba(105,240,174,.5); }
+
+/* PROGRESS */
+.prog-wrap { padding:14px 16px 0; }
+.prog-card { background:#1B5E35; border-radius:16px; padding:16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; box-shadow:0 4px 16px rgba(27,94,53,.25); }
+.ring-wrap { position:relative; width:80px; height:80px; flex-shrink:0; }
+.ring-wrap svg { transform:rotate(-90deg); }
+.rt { fill:none; stroke:rgba(255,255,255,.1); stroke-width:8; }
+.rf { fill:none; stroke:#D4AF37; stroke-width:8; stroke-linecap:round; stroke-dasharray:220; stroke-dashoffset:220; transition:stroke-dashoffset .7s ease; filter:drop-shadow(0 0 4px rgba(212,175,55,.5)); }
+.ring-mid { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+.ring-n { font-size:19px; font-weight:700; color:#D4AF37; line-height:1; }
+.ring-l { font-size:10px; color:rgba(255,248,220,.6); }
+.prog-stats { display:flex; gap:8px; }
+.sbox { background:rgba(255,255,255,.1); border-radius:10px; padding:8px 12px; text-align:center; min-width:54px; }
+.sn { font-size:20px; font-weight:700; color:#D4AF37; line-height:1; }
+.sl { font-size:10px; color:rgba(255,248,220,.6); margin-top:3px; }
+.prog-msg { flex:1; min-width:120px; color:rgba(255,248,220,.85); font-family:'Amiri',serif; font-size:14px; line-height:1.7; font-style:italic; }
+
+/* WEEK */
+.week-wrap { margin:14px 16px 0; background:#fff; border-radius:14px; overflow:hidden; border:1px solid #E0E0E0; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+.sec-hdr { padding:11px 14px; display:flex; align-items:center; gap:10px; }
+.hdr-g1 { background:#1B5E35; } .hdr-g2 { background:#0D47A1; } .hdr-g3 { background:#4A148C; }
+.hdr-g4 { background:#E65100; } .hdr-g5 { background:#006064; } .hdr-g6 { background:#37474F; }
+.hdr-g7 { background:#880E4F; } .hdr-g8 { background:#1B5E20; }
+.sh-icon { font-size:18px; }
+.sh-title { font-size:13px; font-weight:700; color:#fff; }
+.sh-sub   { font-size:10px; color:rgba(255,255,255,.6); margin-top:1px; }
+.week-row { display:flex; gap:5px; padding:10px; }
+.wday { flex:1; text-align:center; padding:8px 2px; border-radius:9px; border:1.5px solid #E0E0E0; background:#F4F7F4; }
+.wday.today { border-color:#2E7D52; background:#E8F5EE; }
+.wday.today .wdn { color:#2E7D52; }
+.wday-l { font-size:9px; color:#777; }
+.wdn { font-size:14px; font-weight:700; color:#1A1A1A; margin:2px 0; }
+.wdot { width:7px; height:7px; border-radius:50%; background:#E0E0E0; margin:0 auto; }
+.wday.great .wdot { background:#4CAF50; box-shadow:0 0 4px rgba(76,175,80,.5); }
+.wday.good  .wdot { background:#FFC107; }
+
+/* GRID */
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px 16px; }
+@media(max-width:540px){ .grid { grid-template-columns:1fr; } }
+.card { background:#fff; border-radius:14px; overflow:hidden; border:1px solid #E0E0E0; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+.card.full { grid-column:1/-1; }
+
+/* NAMAZ */
+.namaz-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; padding:10px; }
+@media(min-width:540px){ .namaz-grid { grid-template-columns:repeat(6,1fr); } }
+.nitem { padding:10px 5px; border-radius:10px; background:#E8EFF9; border:2px solid #BBDEFB; text-align:center; cursor:pointer; transition:all .2s; user-select:none; position:relative; }
+.nitem:hover { border-color:#1565C0; }
+.nitem.done { background:#E8F5EE; border-color:#2E7D52; }
+.n-ar   { font-family:'Amiri',serif; font-size:15px; color:#0D47A1; display:block; line-height:1.3; }
+.nitem.done .n-ar { color:#2E7D52; }
+.n-name { font-size:12px; font-weight:700; color:#1A1A1A; display:block; margin-top:2px; }
+.n-time { font-size:12px; color:#444; font-weight:600; display:block; margin-top:1px; }
+.n-chk  { width:22px; height:22px; border-radius:50%; border:2px solid #90CAF9; background:#fff; margin:6px auto 0; display:flex; align-items:center; justify-content:center; font-size:12px; transition:all .2s; cursor:pointer; }
+.nitem.done .n-chk { background:#2E7D52; border-color:#2E7D52; color:#fff; }
+.n-alarm { position:absolute; top:3px; right:3px; background:none; border:none; font-size:10px; cursor:pointer; opacity:.3; padding:2px; transition:opacity .2s; }
+.n-alarm:hover, .n-alarm.on { opacity:1; }
+
+/* HABIT ROWS */
+.hlist { padding:8px; display:flex; flex-direction:column; gap:6px; }
+.hrow { display:flex; align-items:center; gap:9px; padding:10px 11px; border-radius:10px; background:#F4F7F4; border:2px solid #E0E0E0; cursor:pointer; transition:all .2s; user-select:none; }
+.hrow:hover { border-color:#4CAF7D; }
+.hrow:active { transform:scale(.98); }
+.hrow.done { background:#E8F5EE; border-color:#2E7D52; }
+.hchk { width:24px; height:24px; border-radius:50%; border:2px solid #BDBDBD; background:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; transition:all .2s; }
+.hrow.done .hchk { background:#2E7D52; border-color:#2E7D52; color:#fff; }
+.h-em { font-size:18px; flex-shrink:0; }
+.hinfo { flex:1; min-width:0; }
+.hname { font-size:13px; font-weight:600; color:#1A1A1A; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hrow.done .hname { text-decoration:line-through; color:#2E7D52; }
+.htime { font-size:11px; color:#777; margin-top:1px; }
+.hstreak { font-size:11px; background:#E8F5EE; color:#2E7D52; padding:3px 7px; border-radius:20px; font-weight:600; white-space:nowrap; flex-shrink:0; border:1px solid #C8E6C9; }
+.del-btn { background:none; border:none; color:#BDBDBD; cursor:pointer; font-size:13px; padding:2px 5px; border-radius:5px; transition:all .2s; flex-shrink:0; }
+.del-btn:hover { color:#C62828; background:#FDECEA; }
+
+/* TASBIH */
+.t-body { padding:10px; }
+.t-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin-bottom:10px; }
+.titem { background:#FDF8E8; border:1.5px solid #F0E08A; border-radius:10px; padding:10px 5px; text-align:center; }
+.t-ar   { font-family:'Amiri',serif; font-size:13px; color:#B8860B; display:block; line-height:1.4; }
+.t-cnt  { font-size:28px; font-weight:700; color:#1B5E35; display:block; line-height:1; margin:3px 0; }
+.t-tgt  { font-size:10px; color:#777; }
+.t-btns { display:flex; gap:6px; }
+.tbtn { flex:1; padding:9px 4px; border-radius:9px; border:none; cursor:pointer; font-size:11px; font-weight:700; font-family:'Hind Siliguri',sans-serif; }
+.tbtn:nth-child(1){ background:#E8F5EE; color:#1B5E35; border:1.5px solid #C8E6C9; }
+.tbtn:nth-child(2){ background:#E8EFF9; color:#0D47A1; border:1.5px solid #BBDEFB; }
+.tbtn:nth-child(3){ background:#FDF8E8; color:#B8860B; border:1.5px solid #F0E08A; }
+.t-reset { width:100%; margin-top:7px; padding:7px; border-radius:8px; background:#FDECEA; border:1.5px solid #FFCDD2; color:#C62828; font-size:12px; cursor:pointer; font-family:'Hind Siliguri',sans-serif; }
+
+/* QURAN */
+.q-body { padding:10px; }
+.q-row { display:flex; gap:7px; margin-bottom:9px; }
+.q-in { flex:1; padding:9px 11px; border-radius:9px; border:1.5px solid #E0E0E0; background:#F4F7F4; font-size:13px; font-family:'Hind Siliguri',sans-serif; outline:none; }
+.q-in:focus { border-color:#B8860B; }
+.q-save { padding:9px 14px; background:#1B5E35; color:#fff; border:none; border-radius:9px; font-size:13px; font-weight:600; cursor:pointer; font-family:'Hind Siliguri',sans-serif; }
+.q-bar { height:8px; background:#E0E0E0; border-radius:20px; overflow:hidden; margin-bottom:5px; }
+.q-fill { height:100%; background:linear-gradient(90deg,#B8860B,#FFD700); border-radius:20px; transition:width .5s; }
+.q-stat { font-size:12px; color:#777; text-align:center; }
+
+/* CUSTOM ADD */
+.cu-add { padding:0 8px 8px; display:flex; gap:6px; flex-wrap:wrap; }
+.cu-em   { width:48px; padding:8px; border-radius:8px; border:1.5px solid #E0E0E0; background:#F4F7F4; font-size:16px; outline:none; cursor:pointer; }
+.cu-name { flex:1; min-width:100px; padding:8px 10px; border-radius:8px; border:1.5px solid #E0E0E0; background:#F4F7F4; font-size:13px; font-family:'Hind Siliguri',sans-serif; outline:none; }
+.cu-name:focus { border-color:#880E4F; }
+.cu-time { width:96px; padding:8px 10px; border-radius:8px; border:1.5px solid #E0E0E0; background:#F4F7F4; font-size:13px; font-family:'Hind Siliguri',sans-serif; outline:none; }
+.cu-time:focus { border-color:#880E4F; }
+.cu-btn { padding:8px 14px; background:#880E4F; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; font-family:'Hind Siliguri',sans-serif; }
+
+/* TASK ADD */
+.tk-add { padding:0 8px 8px; display:flex; gap:7px; }
+.tk-in { flex:1; padding:9px 11px; border-radius:8px; border:1.5px solid #E0E0E0; background:#F4F7F4; font-size:13px; font-family:'Hind Siliguri',sans-serif; outline:none; }
+.tk-in:focus { border-color:#37474F; }
+.tk-pri { padding:9px 8px; border-radius:8px; border:1.5px solid #E0E0E0; background:#F4F7F4; font-size:12px; outline:none; cursor:pointer; }
+.tk-btn { padding:9px 13px; background:#37474F; color:#fff; border:none; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; font-family:'Hind Siliguri',sans-serif; }
+.tk-list { padding:0 8px 10px; display:flex; flex-direction:column; gap:6px; }
+.trow { display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:9px; background:#F4F7F4; border:1.5px solid #E0E0E0; cursor:pointer; transition:all .2s; user-select:none; }
+.trow:hover { border-color:#90A4AE; }
+.trow.done { background:#E8F5EE; border-color:#C8E6C9; }
+.pdot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.ph { background:#E53935; box-shadow:0 0 5px rgba(229,57,53,.4); }
+.pm { background:#FB8C00; box-shadow:0 0 5px rgba(251,140,0,.4); }
+.pl { background:#43A047; box-shadow:0 0 5px rgba(67,160,71,.4); }
+.ttxt { flex:1; font-size:13px; color:#1A1A1A; }
+.trow.done .ttxt { text-decoration:line-through; color:#777; }
+.tdel { background:none; border:none; color:#BDBDBD; cursor:pointer; font-size:12px; padding:2px 5px; border-radius:5px; }
+.tdel:hover { color:#C62828; }
+
+/* ALARM MODAL */
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:50; display:none; align-items:center; justify-content:center; padding:16px; }
+.overlay.show { display:flex; }
+.modal { background:#fff; border-radius:18px; padding:22px; max-width:360px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+.modal h3 { font-size:17px; font-weight:700; color:#1B5E35; margin-bottom:4px; }
+.modal-sub { font-size:12px; color:#777; margin-bottom:12px; }
+.notif-box { background:#E8EFF9; border:1.5px solid #BBDEFB; border-radius:9px; padding:10px 12px; font-size:12px; color:#0D47A1; margin-bottom:12px; line-height:1.6; }
+.alarm-rows { display:flex; flex-direction:column; gap:7px; margin-bottom:14px; }
+.al-row { display:flex; align-items:center; justify-content:space-between; padding:10px 13px; border-radius:10px; background:#F4F7F4; border:1.5px solid #E0E0E0; }
+.al-left { display:flex; flex-direction:column; gap:2px; }
+.al-name { font-size:13px; font-weight:600; color:#1A1A1A; }
+.al-time { font-size:11px; color:#777; }
+.toggle { position:relative; width:44px; height:24px; cursor:pointer; }
+.toggle input { opacity:0; width:0; height:0; }
+.tslider { position:absolute; inset:0; background:#CCC; border-radius:24px; transition:.3s; }
+.tslider::before { content:''; position:absolute; width:18px; height:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.3s; }
+input:checked + .tslider { background:#2E7D52; }
+input:checked + .tslider::before { transform:translateX(20px); }
+.m-btns { display:flex; gap:10px; }
+.mbtn { flex:1; padding:11px; border-radius:11px; border:none; cursor:pointer; font-family:'Hind Siliguri',sans-serif; font-size:14px; font-weight:600; }
+.mbtn.ok  { background:#2E7D52; color:#fff; }
+.mbtn.no  { background:#F4F7F4; color:#1A1A1A; border:1.5px solid #E0E0E0; }
+
+/* ALARM SCREEN */
+.alarm-scr { position:fixed; inset:0; background:#1B5E35; z-index:100; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px; }
+.alarm-scr.show { display:flex; }
+.alarm-em { font-size:72px; animation:ring .5s ease-in-out infinite alternate; }
+@keyframes ring { from{transform:rotate(-12deg);} to{transform:rotate(12deg);} }
+.alarm-title { font-family:'Amiri',serif; font-size:26px; color:#FFF8DC; text-align:center; line-height:1.4; }
+.alarm-desc  { font-size:14px; color:rgba(255,248,220,.7); text-align:center; }
+.alarm-dismiss { margin-top:8px; padding:14px 40px; background:#D4AF37; color:#1B5E35; border:none; border-radius:14px; font-size:16px; font-weight:700; cursor:pointer; font-family:'Hind Siliguri',sans-serif; }
+
+/* FOOTER */
+.footer { padding:14px 16px 28px; display:flex; gap:10px; align-items:stretch; flex-wrap:wrap; flex-direction:column; }
+.dua-box { flex:1; min-width:160px; padding:12px 14px; background:#fff; border-radius:12px; border:1px solid #E0E0E0; border-left:4px solid #2E7D52; }
+.dua-ar { font-family:'Amiri',serif; font-size:16px; color:#1B5E35; display:block; text-align:right; line-height:1.9; margin-bottom:3px; }
+.dua-bn { font-size:12px; color:#777; }
+.f-btns { display:flex; flex-direction:column; gap:8px; }
+.f-btn1 { padding:10px 16px; background:#1B5E35; color:#fff; border:none; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer; font-family:'Hind Siliguri',sans-serif; white-space:nowrap; }
+.f-btn2 { padding:10px 16px; background:#FDECEA; color:#C62828; border:1.5px solid #FFCDD2; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer; font-family:'Hind Siliguri',sans-serif; }
+
+.dua-bn { font-size:12px; color:#777; }
+.f-btns { display:flex; flex-direction:row; gap:8px; flex-wrap:wrap; }
+.f-btn1 { flex:1; min-width:140px; padding:12px 14px; background:#1B5E35; color:#fff; border:none; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; font-family:'Hind Siliguri',sans-serif; text-align:center; }
+.f-btn2 { flex:1; min-width:140px; padding:12px 14px; background:#FDECEA; color:#C62828; border:1.5px solid #FFCDD2; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; font-family:'Hind Siliguri',sans-serif; text-align:center; }
+
+/* INSTALL BUTTON */
+.install-btn { display:none; width:100%; padding:12px; background:linear-gradient(135deg,#D4AF37,#F0C040); color:#1B5E35; border:none; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; font-family:'Hind Siliguri',sans-serif; text-align:center; margin:8px 0; box-shadow:0 4px 15px rgba(212,175,55,0.4); animation:pulse 2s infinite; }
+@keyframes pulse { 0%{box-shadow:0 4px 15px rgba(212,175,55,0.4);} 50%{box-shadow:0 4px 25px rgba(212,175,55,0.8);} 100%{box-shadow:0 4px 15px rgba(212,175,55,0.4);} }
+
+/* SPECIAL DAY BANNER */
+.sday-note { color:#FFD54F; font-size:13px; font-weight:600; padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.1); text-align:center; }
+.sday-note:last-child { border-bottom:none; }
+
+/* DUA MODAL */
+.modal-hdr { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-radius:16px 16px 0 0; color:white; font-family:'Amiri',serif; font-size:18px; margin:-22px -22px 12px; }
+.mcls { background:rgba(255,255,255,0.2); border:none; color:white; border-radius:50%; width:28px; height:28px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; }
+.dcat-btn { padding:7px 14px; border-radius:20px; border:1.5px solid #7B1FA2; background:transparent; color:#7B1FA2; font-size:12px; font-weight:600; cursor:pointer; font-family:'Hind Siliguri',sans-serif; transition:all .2s; }
+.dcat-btn.active { background:#7B1FA2; color:white; }
+.dua-card { background:#F5F0FF; border-radius:12px; border:1px solid #E1BEE7; padding:14px; margin-bottom:10px; }
+.dua-card .dua-ar { font-family:'Amiri',serif; font-size:20px; color:#4A148C; text-align:right; direction:rtl; line-height:2; display:block; margin-bottom:6px; }
+.dua-card .dua-uc { font-size:13px; color:#6A1B9A; font-style:italic; margin-bottom:4px; }
+.dua-card .dua-bn { font-size:13px; color:#555; line-height:1.6; }
+
+/* CELEBRATE */
+.cel { position:fixed; top:50%; left:50%; font-size:56px; pointer-events:none; z-index:200; display:none; }
+@keyframes pop { 0%{transform:translate(-50%,-50%) scale(.3);opacity:1;} 60%{transform:translate(-50%,-50%) scale(1.5);opacity:1;} 100%{transform:translate(-50%,-65%) scale(1);opacity:0;} }
+
+/* EMPTY */
+.empty { text-align:center; padding:14px; color:#BDBDBD; font-size:13px; }
+
+/* ══ NEW FEATURES ══ */
+
+/* DARK MODE */
+body.dark-mode { background:#0D1F13; color:#E8F5E9; }
+body.dark-mode .card { background:#1A2E1F; border-color:#2E4A33; }
+body.dark-mode .week-wrap { background:#1A2E1F; border-color:#2E4A33; }
+body.dark-mode .hrow { background:#1A2E1F; border-color:#2E4A33; }
+body.dark-mode .hrow.done { background:#0D3B1F; border-color:#2E7D52; }
+body.dark-mode .hname { color:#E8F5E9; }
+body.dark-mode .nitem { background:#1A2E1F; border-color:#2E4A33; }
+body.dark-mode .nitem.done { background:#0D3B1F; }
+body.dark-mode .titem { background:#1A2E1F; border-color:#2E4A33; }
+body.dark-mode .q-in, body.dark-mode .cu-name, body.dark-mode .cu-time, body.dark-mode .tk-in { background:#1A2E1F; border-color:#2E4A33; color:#E8F5E9; }
+body.dark-mode .trow { background:#1A2E1F; border-color:#2E4A33; }
+body.dark-mode .trow.done { background:#0D3B1F; }
+body.dark-mode .ttxt { color:#E8F5E9; }
+body.dark-mode .modal { background:#1A2E1F; }
+body.dark-mode .modal h3 { color:#69F0AE; }
+body.dark-mode .al-row { background:#1A2E1F; border-color:#2E4A33; }
+body.dark-mode .al-name { color:#E8F5E9; }
+body.dark-mode .dua-box { background:#1A2E1F; }
+body.dark-mode .dua-card { background:#1A2E1F; border-color:#2E4A33; }
+body.dark-mode .wday { background:#1A2E1F; border-color:#2E4A33; }
+body.dark-mode .wday.today { background:#0D3B1F; border-color:#2E7D52; }
+body.dark-mode .wdn { color:#E8F5E9; }
+body.dark-mode .profile-card { background:#1A2E1F; border-color:#2E4A33; }
+body.dark-mode .profile-input { background:#0D1F13; border-color:#2E4A33; color:#E8F5E9; }
+body.dark-mode .settings-row { border-color:#2E4A33; }
+body.dark-mode .settings-row span { color:#E8F5E9; }
+
+/* BOTTOM NAV */
+.bot-nav { position:fixed; bottom:0; left:0; right:0; background:#1B5E35; border-top:2px solid #D4AF37; display:flex; z-index:90; }
+.bn-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:9px 4px 7px; cursor:pointer; transition:all .2s; border:none; background:none; }
+.bn-item.active { background:rgba(212,175,55,0.2); }
+.bn-icon { font-size:20px; line-height:1; }
+.bn-label { font-size:9px; color:rgba(255,248,220,0.65); margin-top:3px; font-family:'Hind Siliguri',sans-serif; font-weight:600; }
+.bn-item.active .bn-label { color:#FFD54F; }
+body { padding-bottom:68px; }
+
+/* HADITH */
+.hadith-wrap { margin:14px 16px 0; background:linear-gradient(135deg,#0D3B1F,#1B5E35); border-radius:16px; padding:18px; border:1px solid rgba(212,175,55,0.3); }
+.hadith-ar { font-family:'Amiri',serif; font-size:20px; color:#FFF8DC; text-align:right; direction:rtl; line-height:2; display:block; margin-bottom:10px; }
+.hadith-bn { font-size:13px; color:rgba(255,248,220,0.85); line-height:1.8; }
+.hadith-src { font-size:11px; color:#D4AF37; margin-top:8px; display:block; font-weight:600; }
+.hadith-nav { display:flex; gap:8px; margin-top:12px; }
+.hadith-btn { flex:1; padding:8px; border-radius:8px; background:rgba(255,255,255,0.1); border:1px solid rgba(212,175,55,0.3); color:#FFD54F; font-size:12px; cursor:pointer; font-family:'Hind Siliguri',sans-serif; font-weight:600; }
+
+/* PAGE SECTIONS */
+.page-sec { display:none; }
+.page-sec.active { display:block; }
+
+/* PROFILE */
+.profile-card { background:#fff; border-radius:16px; margin:14px 16px; padding:20px; border:1px solid #E0E0E0; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+.profile-avatar { width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,#1B5E35,#2E7D52); display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 14px; }
+.profile-name-display { text-align:center; font-size:20px; font-weight:700; color:#1B5E35; margin-bottom:4px; }
+.profile-sub { text-align:center; font-size:13px; color:#777; margin-bottom:16px; }
+.profile-input { width:100%; padding:11px 14px; border-radius:10px; border:1.5px solid #E0E0E0; font-size:14px; font-family:'Hind Siliguri',sans-serif; outline:none; margin-bottom:10px; box-sizing:border-box; }
+.profile-save-btn { width:100%; padding:12px; background:#1B5E35; color:#FFD54F; border:none; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; font-family:'Hind Siliguri',sans-serif; }
+.pstats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:16px; }
+.pstat { background:#E8F5EE; border-radius:10px; padding:12px 8px; text-align:center; }
+.pstat-n { font-size:22px; font-weight:700; color:#1B5E35; }
+.pstat-l { font-size:10px; color:#777; margin-top:2px; }
+
+/* SETTINGS */
+.settings-card { background:#fff; border-radius:14px; margin:10px 16px; overflow:hidden; border:1px solid #E0E0E0; }
+body.dark-mode .settings-card { background:#1A2E1F; border-color:#2E4A33; }
+.settings-row { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid #E0E0E0; }
+.settings-row:last-child { border-bottom:none; }
+
+/* DARK TOGGLE BTN */
+.dark-btn { background:rgba(255,255,255,0.15); border:1px solid rgba(255,248,220,0.3); color:#FFF8DC; padding:5px 10px; border-radius:20px; font-size:11px; cursor:pointer; font-family:'Hind Siliguri',sans-serif; font-weight:600; margin-left:auto; }
+
+</style>
+
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div class="pw-gate" id="pwGate">
+  <div class="pw-box">
+    <div class="pw-moon">🌙</div>
+    <div class="pw-title">আমার দৈনিক আমল</div>
+    <div class="pw-sub">এই অ্যাপটি ব্যবহার করতে<br>আপনার পাসওয়ার্ড দিন</div>
+    <input class="pw-input" id="pwInput" type="password" placeholder="পাসওয়ার্ড লিখুন" maxlength="20"
+      onkeydown="if(event.key==='Enter') checkPassword()">
+    <div class="pw-err" id="pwErr"></div>
+    <button class="pw-btn" onclick="checkPassword()">🔓 প্রবেশ করুন</button>
+    <div class="pw-footer">পাসওয়ার্ড না জানলে বিক্রেতার সাথে যোগাযোগ করুন</div>
+  </div>
+</div>
+
+<!-- ALARM SCREEN -->
+<div class="alarm-scr" id="alarmScr">
+  <div class="alarm-em">🔔</div>
+  <div class="alarm-title" id="alarmTitle">নামাজের সময়!</div>
+  <div class="alarm-desc" id="alarmDesc">আল্লাহু আকবার!</div>
+  <button class="alarm-dismiss" onclick="dismissAlarm()">✓ বন্ধ করুন</button>
+</div>
+
+<!-- ALARM MODAL -->
+<div class="overlay" id="alarmOverlay">
+  <div class="modal">
+    <h3>🔔 নামাজের আলার্ম সেটিং</h3>
+    <p class="modal-sub">কোন নামাজের আগে আলার্ম চাই?</p>
+    <div class="notif-box" id="notifBox">ℹ️ আলার্ম পেতে Browser Notification অনুমতি দিন।</div>
+    <div class="alarm-rows" id="alarmRows"></div>
+    <div class="m-btns">
+      <button class="mbtn no" onclick="closeAlarmModal()">বাতিল</button>
+      <button class="mbtn ok" onclick="saveAlarms()">✓ সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<div class="cel" id="cel">✨</div>
+
+<!-- HEADER -->
+<div class="header">
+  <span class="h-icon">🌙</span>
+  <div class="h-text">
+    <h1>আমার দৈনিক আমল</h1>
+    <p id="headerSub">Daily Ibadah & Habit Tracker</p>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+    <button class="dark-btn" id="darkBtn" onclick="toggleDark()">🌙 ডার্ক</button>
+    <div class="h-date" id="hDate">—</div>
+  </div>
+</div>
+
+<!-- CITY BAR -->
+<div class="city-bar">
+  <span class="city-lbl">📍 শহর:</span>
+  <select class="city-sel" id="citySel">
+    <option value="Dhaka">ঢাকা</option>
+    <option value="Chittagong">চট্টগ্রাম</option>
+    <option value="Sylhet">সিলেট</option>
+    <option value="Rajshahi">রাজশাহী</option>
+    <option value="Khulna">খুলনা</option>
+    <option value="Barisal">বরিশাল</option>
+    <option value="Mymensingh">ময়মনসিংহ</option>
+    <option value="Rangpur">রংপুর</option>
+    <option value="Comilla">কুমিল্লা</option>
+    <option value="Cox's Bazar">কক্সবাজার</option>
+  </select>
+  <div class="status">
+    <span class="sdot spin" id="sdot"></span>
+    <span class="stxt" id="stxt">সময় আনা হচ্ছে...</span>
+  </div>
+</div>
+<div class="gline"></div>
+
+<!-- INSTALL BUTTON -->
+<div style="padding:10px 16px 0;">
+  <button class="install-btn" id="installBtn" onclick="installApp()">
+    📲 ফোনে অ্যাপ হিসেবে ইন্সটল করুন — ফ্রি!
+  </button>
+</div>
+
+<!-- SPECIAL DAY BANNER -->
+<div id="specialDayBanner" style="display:none;background:linear-gradient(135deg,#0D3B1F,#1B5E35);padding:8px 16px;"></div>
+
+<!-- HADITH OF THE DAY -->
+<div class="hadith-wrap">
+  <span class="hadith-ar" id="hadithAr">إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ</span>
+  <div class="hadith-bn" id="hadithBn">প্রতিটি কাজ নিয়তের উপর নির্ভরশীল।</div>
+  <span class="hadith-src" id="hadithSrc">— বুখারি ও মুসলিম</span>
+  <div class="hadith-nav">
+    <button class="hadith-btn" onclick="prevHadith()">◀ আগের</button>
+    <button class="hadith-btn" onclick="nextHadith()">পরের ▶</button>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page-sec active" id="page_home">
+
+<!-- PRAYER STRIP -->
+<div class="p-strip" id="pStrip"></div>
+
+<!-- PROGRESS -->
+<div class="prog-wrap">
+  <div class="prog-card">
+    <div class="ring-wrap">
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <circle class="rt" cx="40" cy="40" r="35"/>
+        <circle class="rf" id="rf" cx="40" cy="40" r="35"/>
+      </svg>
+      <div class="ring-mid">
+        <div class="ring-n" id="rPct">০%</div>
+        <div class="ring-l">সম্পন্ন</div>
+      </div>
+    </div>
+    <div class="prog-stats">
+      <div class="sbox"><div class="sn" id="sDone">০</div><div class="sl">সম্পন্ন</div></div>
+      <div class="sbox"><div class="sn" id="sTotal">০</div><div class="sl">মোট</div></div>
+      <div class="sbox"><div class="sn" id="sStreak">🔥০</div><div class="sl">ধারা</div></div>
+    </div>
+    <div class="prog-msg" id="progMsg">"নিশ্চয়ই আল্লাহর স্মরণেই হৃদয় প্রশান্ত হয়।"</div>
+  </div>
+</div>
+
+<!-- WEEK -->
+<div class="week-wrap">
+  <div class="sec-hdr hdr-g1">
+    <span class="sh-icon">📅</span>
+    <div><div class="sh-title">এই সপ্তাহ</div><div class="sh-sub">সাপ্তাহিক আমলের চিত্র</div></div>
+  </div>
+  <div class="week-row" id="weekRow"></div>
+</div>
+
+<!-- GRID -->
+<div class="grid">
+
+  <!-- NAMAZ -->
+  <div class="card full">
+    <div class="sec-hdr hdr-g2">
+      <span class="sh-icon">🕌</span>
+      <div>
+        <div class="sh-title">৫ ওয়াক্ত নামাজ — <span id="cityName">ঢাকা</span></div>
+        <div class="sh-sub">নামাজ পড়লে ✓ চাপুন · 🔔 = আলার্ম</div>
+      </div>
+    </div>
+    <div class="namaz-grid" id="namazGrid"></div>
+  </div>
+
+  <!-- IBADAH -->
+  <div class="card">
+    <div class="sec-hdr hdr-g3">
+      <span class="sh-icon">🤲</span>
+      <div><div class="sh-title">ইবাদত</div><div class="sh-sub">দৈনিক আমল</div></div>
+    </div>
+    <div class="hlist" id="ibadahList"></div>
+  </div>
+
+  <!-- TASBIH -->
+  <div class="card">
+    <div class="sec-hdr hdr-g4">
+      <span class="sh-icon">📿</span>
+      <div><div class="sh-title">তাসবিহ / জিকির</div><div class="sh-sub">ক্লিক করে গণনা করুন</div></div>
+    </div>
+    <div class="t-body">
+      <div class="t-grid">
+        <div class="titem"><span class="t-ar">سُبْحَانَ اللّٰه</span><span class="t-cnt" id="tc0">০</span><span class="t-tgt">/৩৩</span></div>
+        <div class="titem"><span class="t-ar">اَلْحَمْدُ لِلّٰه</span><span class="t-cnt" id="tc1">০</span><span class="t-tgt">/৩৩</span></div>
+        <div class="titem"><span class="t-ar">اَللّٰهُ أَكْبَر</span><span class="t-cnt" id="tc2">০</span><span class="t-tgt">/৩৪</span></div>
+      </div>
+      <div class="t-btns">
+        <button class="tbtn" onclick="incT(0)">সুবহান +</button>
+        <button class="tbtn" onclick="incT(1)">আলহামদু +</button>
+        <button class="tbtn" onclick="incT(2)">আল্লাহু +</button>
+      </div>
+      <button class="t-reset" onclick="resetT()">🔄 রিসেট</button>
+    </div>
+  </div>
+
+  <!-- QURAN -->
+  <div class="card">
+    <div class="sec-hdr hdr-g8">
+      <span class="sh-icon">📖</span>
+      <div><div class="sh-title">কোরআন তেলাওয়াত</div><div class="sh-sub">আজ কত পৃষ্ঠা?</div></div>
+    </div>
+    <div class="q-body">
+      <div class="q-row">
+        <input type="number" class="q-in" id="qIn" placeholder="পৃষ্ঠা সংখ্যা" min="0" max="604"/>
+        <button class="q-save" onclick="saveQuran()">✓ সেভ</button>
+      </div>
+      <div class="q-bar"><div class="q-fill" id="qFill" style="width:0%"></div></div>
+      <div class="q-stat" id="qStat">আজ ০ পৃষ্ঠা · লক্ষ্য ১০ পৃষ্ঠা</div>
+      <div class="hlist" id="quranList" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- HEALTH -->
+  <div class="card">
+    <div class="sec-hdr hdr-g5">
+      <span class="sh-icon">💪</span>
+      <div><div class="sh-title">স্বাস্থ্য ও ব্যায়াম</div><div class="sh-sub">সুস্থ থাকুন</div></div>
+    </div>
+    <div class="hlist" id="healthList"></div>
+  </div>
+
+  <!-- CUSTOM -->
+  <div class="card">
+    <div class="sec-hdr hdr-g7">
+      <span class="sh-icon">⭐</span>
+      <div><div class="sh-title">কাস্টম অভ্যাস</div><div class="sh-sub">নিজের মতো সাজান + সময় দিন</div></div>
+    </div>
+    <div class="cu-add">
+      <select class="cu-em" id="cuEm">
+        <option>⭐</option><option>🎯</option><option>📚</option><option>💡</option>
+        <option>🌱</option><option>🏃</option><option>🍎</option><option>💤</option>
+        <option>✍️</option><option>🧘</option><option>🤝</option><option>💰</option>
+      </select>
+      <input class="cu-name" id="cuName" type="text" placeholder="অভ্যাসের নাম..."/>
+      <input class="cu-time" id="cuTime" type="time" title="সময় (ঐচ্ছিক)"/>
+      <button class="cu-btn" onclick="addCustom()">+</button>
+    </div>
+    <div class="hlist" id="customList"></div>
+  </div>
+
+  <!-- TASKS -->
+  <div class="card full">
+    <div class="sec-hdr hdr-g6">
+      <span class="sh-icon">✅</span>
+      <div><div class="sh-title">আজকের কাজের তালিকা</div><div class="sh-sub">🔴 জরুরি · 🟠 মাঝারি · 🟢 সাধারণ</div></div>
+    </div>
+    <div class="tk-add">
+      <input class="tk-in" id="tkIn" type="text" placeholder="নতুন কাজ লিখুন..."/>
+      <select class="tk-pri" id="tkPri">
+        <option value="h">🔴 জরুরি</option>
+        <option value="m" selected>🟠 মাঝারি</option>
+        <option value="l">🟢 সাধারণ</option>
+      </select>
+      <button class="tk-btn" onclick="addTask()">+ যোগ</button>
+    </div>
+    <div class="tk-list" id="tkList"></div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <!-- ডাউনলোড বাটন - বড় করে -->
+  <div style="width:100%;padding:0 0 10px;">
+    <button onclick="downloadPDFReport()" style="width:100%;padding:16px;background:linear-gradient(135deg,#1B5E35,#2E7D52);color:#FFD54F;border:2px solid #D4AF37;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;font-family:'Hind Siliguri',sans-serif;letter-spacing:0.5px;box-shadow:0 4px 15px rgba(27,94,53,0.4);">
+      📥 আজকের আমল ডাউনলোড করুন
+    </button>
+  </div>
+
+  <div class="dua-box" onclick="openDuaModal()" style="cursor:pointer;" title="সব দোয়া দেখুন">
+    <span class="dua-ar" id="duaAr">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً</span>
+    <span class="dua-bn" id="duaBn">হে আল্লাহ! দুনিয়া ও আখেরাতে কল্যাণ দিন।</span>
+    <span style="font-size:11px;color:rgba(255,248,220,0.6);display:block;margin-top:4px">📿 সব দোয়া দেখতে এখানে ক্লিক করুন</span>
+  </div>
+  <div class="f-btns">
+    <button class="f-btn1" onclick="openAlarmModal()" style="font-size:14px;padding:12px 16px;">🔔 নামাজের আলার্ম সেট করুন</button>
+    <button class="f-btn1" onclick="openDuaModal()" style="background:rgba(212,175,55,0.2);font-size:14px;padding:12px 16px;">🤲 দোয়ার ভান্ডার দেখুন</button>
+    <button class="f-btn2" onclick="resetDay()" style="font-size:14px;padding:12px 16px;">🔄 আজকের আমল রিসেট করুন</button>
+  </div>
+</div>
+</div><!-- /page_home -->
+
+<!-- HADITH PAGE -->
+<div class="page-sec" id="page_hadith">
+  <div style="padding:14px 16px;">
+    <div class="sec-hdr hdr-g3" style="border-radius:14px;">
+      <span class="sh-icon">📚</span>
+      <div><div class="sh-title">হাদিস সংকলন</div><div class="sh-sub">সহীহ হাদিস থেকে</div></div>
+    </div>
+    <div id="hadithFullList" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page-sec" id="page_profile">
+  <div class="profile-card">
+    <div class="profile-avatar">🌙</div>
+    <div class="profile-name-display" id="profileNameDisplay">আমার প্রোফাইল</div>
+    <div class="profile-sub">আমার দৈনিক আমল ট্র্যাকার</div>
+    <input class="profile-input" id="profileNameIn" type="text" placeholder="আপনার নাম লিখুন..."/>
+    <input class="profile-input" id="profileCityIn" type="text" placeholder="আপনার শহর..."/>
+    <button class="profile-save-btn" onclick="saveProfile()">✓ প্রোফাইল সেভ করুন</button>
+    <div class="pstats">
+      <div class="pstat"><div class="pstat-n" id="statDays">০</div><div class="pstat-l">মোট দিন</div></div>
+      <div class="pstat"><div class="pstat-n" id="statStreak">০</div><div class="pstat-l">সেরা ধারা</div></div>
+      <div class="pstat"><div class="pstat-n" id="statNamaz">০</div><div class="pstat-l">আজ নামাজ</div></div>
+    </div>
+  </div>
+  <div style="padding:0 16px 14px;">
+    <div class="sec-hdr hdr-g6" style="border-radius:14px;margin-bottom:10px;">
+      <span class="sh-icon">⚙️</span>
+      <div><div class="sh-title">সেটিংস</div><div class="sh-sub">অ্যাপ কাস্টমাইজ</div></div>
+    </div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <span style="font-size:14px;font-weight:600;">🌙 ডার্ক মোড</span>
+        <label class="toggle"><input type="checkbox" id="darkCheck" onchange="toggleDark()"><span class="tslider"></span></label>
+      </div>
+      <div class="settings-row">
+        <span style="font-size:14px;font-weight:600;">🔊 বাংলা ভয়েস অ্যালার্ম</span>
+        <label class="toggle"><input type="checkbox" id="voiceCheck" onchange="saveVoice()"><span class="tslider"></span></label>
+      </div>
+      <div class="settings-row">
+        <span style="font-size:14px;font-weight:600;">🔓 লগআউট</span>
+        <button onclick="doLogout()" style="padding:7px 14px;background:#FDECEA;color:#C62828;border:1.5px solid #FFCDD2;border-radius:8px;font-size:12px;cursor:pointer;font-family:'Hind Siliguri',sans-serif;font-weight:600;">লগআউট</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bot-nav">
+  <button class="bn-item active" id="bn_home" onclick="goPage('home')">
+    <span class="bn-icon">🏠</span><span class="bn-label">হোম</span>
+  </button>
+  <button class="bn-item" id="bn_namaz" onclick="goPage('home');setTimeout(function(){document.getElementById('namazGrid').scrollIntoView({behavior:'smooth'});},100)">
+    <span class="bn-icon">🕌</span><span class="bn-label">নামাজ</span>
+  </button>
+  <button class="bn-item" id="bn_hadith" onclick="goPage('hadith')">
+    <span class="bn-icon">📚</span><span class="bn-label">হাদিস</span>
+  </button>
+  <button class="bn-item" id="bn_dua" onclick="openDuaModal()">
+    <span class="bn-icon">🤲</span><span class="bn-label">দোয়া</span>
+  </button>
+  <button class="bn-item" id="bn_profile" onclick="goPage('profile')">
+    <span class="bn-icon">👤</span><span class="bn-label">প্রোফাইল</span>
+  </button>
+</div>
+
+<!-- DUA MODAL -->
+<div class="overlay" id="duaOverlay">
+  <div class="modal" style="max-height:85vh;overflow-y:auto;">
+    <div class="modal-hdr" style="background:linear-gradient(135deg,#4A148C,#7B1FA2)">
+      <span>🤲 দোয়ার ভান্ডার</span>
+      <button class="mcls" onclick="closeDuaModal()">✕</button>
+    </div>
+    <div style="padding:12px;display:flex;gap:8px;flex-wrap:wrap;background:#F5F0FF">
+      <button class="dcat-btn active" id="dcat_morning" onclick="setDuaCat('morning')">🌅 সকাল</button>
+      <button class="dcat-btn" id="dcat_evening" onclick="setDuaCat('evening')">🌆 সন্ধ্যা</button>
+      <button class="dcat-btn" id="dcat_sleep" onclick="setDuaCat('sleep')">😴 ঘুম</button>
+      <button class="dcat-btn" id="dcat_general" onclick="setDuaCat('general')">🤲 সাধারণ</button>
+    </div>
+    <div id="duaList" style="padding:12px"></div>
+  </div>
+</div>
+
+<script>
+// ══ DATA ══════════════════════════════════════════
+const PRAYERS = [
+  {id:'fajr',    ar:'الفجر',  name:'ফজর',       api:'Fajr'   },
+  {id:'dhuhr',   ar:'الظهر',  name:'যোহর',      api:'Dhuhr'  },
+  {id:'asr',     ar:'العصر',  name:'আসর',       api:'Asr'    },
+  {id:'maghrib', ar:'المغرب', name:'মাগরিব',    api:'Maghrib'},
+  {id:'isha',    ar:'العشاء', name:'এশা',       api:'Isha'   },
+  {id:'tahajjud',ar:'التهجد', name:'তাহাজ্জুদ', api:null     },
+];
+
+const IBADAH = [
+  {id:'roza',     em:'🌙', name:'রোজা / নফল রোজা',     t:'সারাদিন'   },
+  {id:'dua',      em:'🤲', name:'সকাল ও সন্ধ্যার দোয়া', t:'ফজর/মাগরিব'},
+  {id:'istigfar', em:'💚', name:'ইস্তিগফার (১০০ বার)', t:'যেকোনো সময়'},
+  {id:'darood',   em:'🕌', name:'দরুদ শরীফ',           t:'যেকোনো সময়'},
+];
+const QURAN = [
+  {id:'tilawat',  em:'📖', name:'কোরআন তেলাওয়াত', t:'ফজরের পর'  },
+  {id:'tafsir',   em:'🔍', name:'তাফসির পড়া',     t:'যেকোনো সময়'},
+  {id:'memorize', em:'🧠', name:'আয়াত মুখস্থ',    t:'সন্ধ্যা'   },
+];
+const HEALTH = [
+  {id:'exercise', em:'🏃', name:'ব্যায়াম / হাঁটা',        t:'সকাল'   },
+  {id:'water',    em:'💧', name:'পর্যাপ্ত পানি পান',      t:'সারাদিন' },
+  {id:'sleep',    em:'😴', name:'সময়মতো ঘুমানো',         t:'রাত ১০টা'},
+  {id:'noscreen', em:'📵', name:'ঘুমের আগে স্ক্রিন বন্ধ', t:'রাত'    },
+];
+
+const QUOTES = [
+  '"নিশ্চয়ই আল্লাহর স্মরণেই হৃদয় প্রশান্ত হয়।" — রাদ ২৮',
+  '"যে আল্লাহর উপর ভরসা রাখে, আল্লাহই তার জন্য যথেষ্ট।"',
+  '"তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করব।"',
+  '"প্রতিটি নেক আমলই সদকা।" — বুখারি ও মুসলিম',
+];
+const DUAS_ALL = {
+  morning: [
+    {ar:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ', uc:'আসবাহনা ওয়া আসবাহাল মুলকু লিল্লাহ', bn:'আমরা সকালে উঠলাম এবং সকল রাজত্ব আল্লাহর।'},
+    {ar:'اللَّهُمَّ بِكَ أَصْبَحْنَا', uc:'আল্লাহুম্মা বিকা আসবাহনা', bn:'হে আল্লাহ! তোমার কৃপায় আমরা সকালে উঠেছি।'},
+    {ar:'رَبِّ أَعُوذُ بِكَ مِنْ هَمَزَاتِ الشَّيَاطِينِ', uc:'রাব্বি আউযু বিকা মিন হামাযাতিশ শায়াতীন', bn:'হে আমার রব! শয়তানের কুমন্ত্রণা থেকে আশ্রয় চাই।'},
+  ],
+  evening: [
+    {ar:'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ', uc:'আমসাইনা ওয়া আমসাল মুলকু লিল্লাহ', bn:'আমরা সন্ধ্যায় পৌঁছলাম এবং সকল রাজত্ব আল্লাহর।'},
+    {ar:'اللَّهُمَّ بِكَ أَمْسَيْنَا', uc:'আল্লাহুম্মা বিকা আমসাইনা', bn:'হে আল্লাহ! তোমার কৃপায় আমরা সন্ধ্যায় পৌঁছেছি।'},
+  ],
+  sleep: [
+    {ar:'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', uc:'বিসমিকা আল্লাহুম্মা আমুতু ওয়া আহইয়া', bn:'হে আল্লাহ! তোমার নামে মরি ও বাঁচি।'},
+    {ar:'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ', uc:'আল্লাহুম্মা কিনি আযাবাকা ইয়াওমা তাবআসু ইবাদাক', bn:'হে আল্লাহ! যেদিন বান্দাদের উঠাবে সেদিন তোমার আযাব থেকে রক্ষা করো।'},
+  ],
+  general: [
+    {ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً', uc:'রাব্বানা আতিনা ফিদ দুনইয়া হাসানাতান', bn:'হে রব! দুনিয়া ও আখেরাতে কল্যাণ দিন।'},
+    {ar:'رَبِّ زِدْنِي عِلْمًا', uc:'রাব্বি যিদনি ইলমা', bn:'হে রব! আমার জ্ঞান বৃদ্ধি করুন।'},
+    {ar:'رَبِّ اشْرَحْ لِي صَدْرِي', uc:'রাব্বিশ রাহলি সাদরি', bn:'হে রব! আমার বুক প্রশস্ত করুন।'},
+    {ar:'رَبَّنَا لَا تُؤَاخِذْنَا', uc:'রাব্বানা লা তুআখিযনা', bn:'হে রব! আমাদের ভুলের জন্য পাকড়াও করবেন না।'},
+  ]
+};
+
+const DUAS = [
+  {ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً', bn:'হে রব! দুনিয়া ও আখেরাতে কল্যাণ দিন।'},
+  {ar:'رَبِّ زِدْنِي عِلْمًا',                  bn:'হে রব! আমার জ্ঞান বৃদ্ধি করুন।'      },
+  {ar:'رَبِّ اشْرَحْ لِي صَدْرِي',               bn:'হে রব! আমার বুক প্রশস্ত করুন।'        },
+];
+
+// ══ STATE ════════════════════════════════════════
+var ST={}, tasks=[], customs=[], streaks={},
+    tasbih=[0,0,0], namazDone={}, quranP=0, alarms={};
+
+// সবসময় default সময় থাকবে
+var pTimes = {
+  fajr:'05:10', dhuhr:'12:05', asr:'16:15',
+  maghrib:'18:10', isha:'19:30', tahajjud:'03:30'
+};
+
+var alarmTimer = null;
+
+// ══ HELPERS ══════════════════════════════════════
+function today()  { return new Date().toISOString().split('T')[0]; }
+function bn(n)    { return String(n).replace(/\d/g, function(d){ return '০১২৩৪৫৬৭৮৯'[d]; }); }
+function LS(k)    { try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function LP(s)    { try{ return JSON.parse(s); }catch(e){ return {}; } }
+function saveST() {
+  var td = today();
+  localStorage.setItem('md2_st',    JSON.stringify(ST));
+  localStorage.setItem('md2_sdate', td);
+  localStorage.setItem('md2_str',   JSON.stringify(streaks));
+  localStorage.setItem('md2_tas',   JSON.stringify(tasbih));
+  localStorage.setItem('md2_nam',   JSON.stringify(namazDone));
+  localStorage.setItem('md2_qr',    String(quranP));
+  localStorage.setItem('md2_al',    JSON.stringify(alarms));
+}
+function saveTasks() {
+  localStorage.setItem('md2_tasks',  JSON.stringify(tasks));
+  localStorage.setItem('md2_tdate',  today());
+}
+
+// ══ INIT ═════════════════════════════════════════
+function init() {
+  document.getElementById('pwGate').style.display = 'none';
+  var td = today();
+  if (LS('md2_st')    && LS('md2_sdate')===td) ST       = LP(LS('md2_st'));
+  if (LS('md2_tasks') && LS('md2_tdate')===td) tasks    = LP(LS('md2_tasks'));
+  if (LS('md2_custom'))                         customs  = LP(LS('md2_custom'));
+  if (LS('md2_str'))                            streaks  = LP(LS('md2_str'));
+  if (LS('md2_tas')   && LS('md2_sdate')===td) tasbih   = LP(LS('md2_tas'));
+  if (LS('md2_nam')   && LS('md2_sdate')===td) namazDone= LP(LS('md2_nam'));
+  if (LS('md2_qr')    && LS('md2_sdate')===td) quranP   = parseInt(LS('md2_qr'))||0;
+  if (LS('md2_al'))                             alarms   = LP(LS('md2_al'));
+
+  var savedCity = LS('md2_city');
+  if (savedCity) {
+    document.getElementById('citySel').value = savedCity;
+    updateCityName(savedCity);
+  }
+
+  // সব কিছু আঁকো — আগে default সময় দিয়ে
+  renderDate();
+  renderWeek();
+  renderPrayerStrip();
+  renderNameazGrid();
+  renderHabitList('ibadahList', IBADAH,  'ib');
+  renderHabitList('quranList',  QURAN,   'qr');
+  renderHabitList('healthList', HEALTH,  'hl');
+  renderCustoms();
+  renderTasks();
+  renderTasbih();
+  renderQuranBar();
+  renderDua();
+  renderProgress();
+
+  // Events
+  document.getElementById('citySel').addEventListener('change', onCityChange);
+  document.getElementById('tkIn').addEventListener('keydown', function(e){ if(e.key==='Enter') addTask(); });
+  document.getElementById('cuName').addEventListener('keydown', function(e){ if(e.key==='Enter') addCustom(); });
+
+  // API থেকে সময় আনো (init-এ cache ব্যবহার করা যাবে)
+  fetchPrayerTimes(document.getElementById('citySel').value, false);
+
+  // Alarm checker
+  if (alarmTimer) clearInterval(alarmTimer);
+  alarmTimer = setInterval(checkAlarms, 30000);
+  checkAlarms();
+
+  setInterval(renderDate, 60000);
+}
+
+// ══ CITY CHANGE ══════════════════════════════════
+function onCityChange() {
+  var city = document.getElementById('citySel').value;
+  localStorage.setItem('md2_city', city);
+  updateCityName(city);
+  // force fresh fetch — cache bypass করো
+  fetchPrayerTimes(city, true);
+}
+
+function updateCityName(city) {
+  var sel  = document.getElementById('citySel');
+  var opts = sel.options;
+  for (var i=0; i<opts.length; i++) {
+    if (opts[i].value === city) {
+      document.getElementById('cityName').textContent = opts[i].text;
+      break;
+    }
+  }
+}
+
+// ══ PRAYER TIMES API ═════════════════════════════
+// forceRefresh=true হলে cache দেখবে না, সরাসরি API call করবে
+function fetchPrayerTimes(city, forceRefresh) {
+  document.getElementById('sdot').className = 'sdot spin';
+  document.getElementById('stxt').textContent = city + ' এর সময় আনা হচ্ছে...';
+
+  var cKey = 'md2_pt_' + city + '_' + today();
+
+  // cache আছে এবং force refresh না হলে cache ব্যবহার করো
+  if (!forceRefresh) {
+    var cached = LS(cKey);
+    if (cached) {
+      var parsed = LP(cached);
+      // valid cache কিনা চেক করো
+      if (parsed && parsed.fajr && parsed.fajr !== '05:10') {
+        pTimes = parsed;
+        document.getElementById('sdot').className = 'sdot ok';
+        document.getElementById('stxt').textContent = city + ' ✓';
+        afterPrayerLoad();
+        return;
+      }
+    }
+  }
+
+  // পুরনো cache delete করো
+  try { localStorage.removeItem(cKey); } catch(e){}
+
+  var now = new Date();
+  var dd  = now.getDate() + '-' + (now.getMonth()+1) + '-' + now.getFullYear();
+  var url = 'https://api.aladhan.com/v1/timingsByCity/' + dd +
+            '?city=' + encodeURIComponent(city) + '&country=Bangladesh&method=1';
+
+  fetch(url)
+    .then(function(r){ return r.json(); })
+    .then(function(json){
+      if (json.code !== 200 || !json.data || !json.data.timings) throw new Error('bad data');
+      var t = json.data.timings;
+      function clean(s){ return (s||'').split(' ')[0].substring(0,5); }
+      var fajr = clean(t.Fajr);
+      pTimes = {
+        fajr:     fajr,
+        dhuhr:    clean(t.Dhuhr),
+        asr:      clean(t.Asr),
+        maghrib:  clean(t.Maghrib),
+        isha:     clean(t.Isha),
+        tahajjud: calcTahajjud(fajr)
+      };
+      try { localStorage.setItem(cKey, JSON.stringify(pTimes)); } catch(e){}
+      document.getElementById('sdot').className = 'sdot ok';
+      document.getElementById('stxt').textContent = city + ' — সময় আপডেট ✓';
+      afterPrayerLoad();
+    })
+    .catch(function(){
+      document.getElementById('sdot').className = 'sdot err';
+      document.getElementById('stxt').textContent = 'সংযোগ নেই — ডিফল্ট সময়';
+      afterPrayerLoad();
+    });
+}
+
+function afterPrayerLoad() {
+  renderPrayerStrip();
+  renderNameazGrid();
+  renderAlarmRows();
+  renderProgress();
+}
+
+function calcTahajjud(fajr) {
+  try {
+    var parts = fajr.split(':');
+    var h = parseInt(parts[0]), m = parseInt(parts[1]) - 90;
+    while (m < 0) { h--; m += 60; }
+    if (h < 0) h += 24;
+    return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+  } catch(e) { return '03:30'; }
+}
+
+function getPT(id) { return pTimes[id] || '--:--'; }
+
+// ══ PRAYER STRIP ═════════════════════════════════
+function renderPrayerStrip() {
+  var bar = document.getElementById('pStrip');
+  var now = new Date();
+  var cur = now.getHours()*60 + now.getMinutes();
+  var html = '';
+  for (var i=0; i<PRAYERS.length; i++) {
+    var p = PRAYERS[i];
+    var t = getPT(p.id);
+    var pm = 9999;
+    if (t !== '--:--') {
+      var pts = t.split(':');
+      pm = parseInt(pts[0])*60 + parseInt(pts[1]);
+    }
+    var isActive  = Math.abs(cur-pm) < 90;
+    var isDone    = !!namazDone[p.id];
+    var hasAlarm  = !!alarms[p.id];
+    var cls = 'ps' + (isActive?' active':'') + (isDone?' done':'') + (hasAlarm?' has-alarm':'');
+    html += '<div class="'+cls+'" onclick="toggleNamazStrip(\''+p.id+'\')">' +
+            '<span class="ps-name">'+p.name+'</span>' +
+            '<span class="ps-time">'+t+'</span>' +
+            '<div class="ps-dot"></div>' +
+            '</div>';
+  }
+  bar.innerHTML = html;
+}
+
+// ══ NAMAZ GRID ═══════════════════════════════════
+function renderNameazGrid() {
+  var g = document.getElementById('namazGrid');
+  var html = '';
+  for (var i=0; i<PRAYERS.length; i++) {
+    var p = PRAYERS[i];
+    var t    = getPT(p.id);
+    var done = !!namazDone[p.id];
+    var hasA = !!alarms[p.id];
+    html += '<div class="nitem'+(done?' done':'')+'" id="ni_'+p.id+'">' +
+            '<button class="n-alarm'+(hasA?' on':'')+'" onclick="event.stopPropagation();toggleAlarmBtn(\''+p.id+'\')">🔔</button>' +
+            '<span class="n-ar">'+p.ar+'</span>' +
+            '<span class="n-name">'+p.name+'</span>' +
+            '<span class="n-time">'+t+'</span>' +
+            '<div class="n-chk" onclick="event.stopPropagation();toggleNamazChk(\''+p.id+'\')">'+(done?'✓':'')+'</div>' +
+            '</div>';
+  }
+  g.innerHTML = html;
+}
+
+function toggleNamazStrip(id) {
+  namazDone[id] = !namazDone[id];
+  if (namazDone[id]) celebrate();
+  renderPrayerStrip();
+  var ni = document.getElementById('ni_'+id);
+  if (ni) {
+    ni.className = 'nitem'+(namazDone[id]?' done':'');
+    ni.querySelector('.n-chk').textContent = namazDone[id]?'✓':'';
+  }
+  saveST(); renderProgress();
+}
+
+function toggleNamazChk(id) {
+  namazDone[id] = !namazDone[id];
+  if (namazDone[id]) celebrate();
+  var ni = document.getElementById('ni_'+id);
+  if (ni) {
+    ni.className = 'nitem'+(namazDone[id]?' done':'');
+    ni.querySelector('.n-chk').textContent = namazDone[id]?'✓':'';
+  }
+  renderPrayerStrip();
+  saveST(); renderProgress();
+}
+
+function toggleAlarmBtn(id) {
+  alarms[id] = !alarms[id];
+  saveST();
+  renderNameazGrid();
+  renderPrayerStrip();
+  renderAlarmRows();
+}
+
+// ══ HABIT LIST ═══════════════════════════════════
+function renderHabitList(cid, data, prefix) {
+  var c = document.getElementById(cid);
+  c.innerHTML = '';
+  for (var i=0; i<data.length; i++) {
+    var h = data[i];
+    c.appendChild(makeHabitRow(prefix+'_'+h.id, h.em, h.name, h.t, false, -1));
+  }
+}
+
+function makeHabitRow(id, em, name, time, isCustom, idx) {
+  var done   = !!ST[id];
+  var streak = streaks[id] || 0;
+  var div = document.createElement('div');
+  div.className = 'hrow' + (done?' done':'');
+  div.id = 'hr_'+id;
+  div.innerHTML =
+    '<div class="hchk">'+(done?'✓':'')+'</div>' +
+    '<span class="h-em">'+em+'</span>' +
+    '<div class="hinfo">' +
+      '<div class="hname">'+name+'</div>' +
+      '<div class="htime">'+(time||'যেকোনো সময়')+'</div>' +
+    '</div>' +
+    '<div class="hstreak">🔥'+bn(streak)+'দ</div>' +
+    (isCustom ? '<button class="del-btn" data-idx="'+idx+'">✕</button>' : '');
+
+  div.addEventListener('click', function(e) {
+    if (e.target.classList.contains('del-btn')) {
+      var i = parseInt(e.target.getAttribute('data-idx'));
+      delCustom(i);
+    } else {
+      toggleHabit(id);
+    }
+  });
+  return div;
+}
+
+function toggleHabit(id) {
+  var was = !!ST[id];
+  ST[id] = !was;
+  if (!was) { streaks[id] = (streaks[id]||0)+1; celebrate(); }
+  else if (streaks[id]>0) streaks[id]--;
+  var el = document.getElementById('hr_'+id);
+  if (el) {
+    el.className = 'hrow'+(ST[id]?' done':'');
+    el.querySelector('.hchk').textContent = ST[id]?'✓':'';
+    el.querySelector('.hstreak').textContent = '🔥'+bn(streaks[id]||0)+'দ';
+  }
+  saveST(); renderProgress();
+}
+
+// ══ CUSTOMS ══════════════════════════════════════
+function renderCustoms() {
+  var c = document.getElementById('customList');
+  c.innerHTML = '';
+  if (!customs.length) {
+    c.innerHTML = '<div class="empty">উপরে নিজের অভ্যাস যোগ করুন ⬆️</div>';
+    return;
+  }
+  for (var i=0; i<customs.length; i++) {
+    var h = customs[i];
+    var t = h.time ? h.time : 'কাস্টম';
+    c.appendChild(makeHabitRow('cu_'+i, h.em, h.name, t, true, i));
+  }
+}
+
+function addCustom() {
+  var name = document.getElementById('cuName').value.trim();
+  if (!name) return;
+  customs.push({
+    em:   document.getElementById('cuEm').value,
+    name: name,
+    time: document.getElementById('cuTime').value
+  });
+  document.getElementById('cuName').value = '';
+  document.getElementById('cuTime').value = '';
+  localStorage.setItem('md2_custom', JSON.stringify(customs));
+  renderCustoms(); renderProgress();
+}
+
+function delCustom(idx) {
+  customs.splice(idx, 1);
+  localStorage.setItem('md2_custom', JSON.stringify(customs));
+  renderCustoms(); renderProgress();
+}
+
+// ══ TASBIH ═══════════════════════════════════════
+var T_TARGETS = [33, 33, 34];
+
+function incT(i) {
+  tasbih[i]++;
+  renderTasbih();
+  if (tasbih[i] >= T_TARGETS[i]) celebrate();
+  saveST();
+}
+
+function resetT() {
+  tasbih = [0,0,0];
+  renderTasbih(); saveST();
+}
+
+function renderTasbih() {
+  for (var i=0; i<3; i++) {
+    document.getElementById('tc'+i).textContent = bn(tasbih[i]);
+  }
+}
+
+// ══ QURAN ════════════════════════════════════════
+function saveQuran() {
+  quranP = parseInt(document.getElementById('qIn').value) || 0;
+  renderQuranBar(); saveST();
+}
+
+function renderQuranBar() {
+  var pct = Math.min(100, (quranP/10)*100);
+  document.getElementById('qFill').style.width = pct+'%';
+  document.getElementById('qStat').textContent = 'আজ '+bn(quranP)+' পৃষ্ঠা · লক্ষ্য ১০ পৃষ্ঠা';
+  document.getElementById('qIn').value = quranP || '';
+}
+
+// ══ TASKS ════════════════════════════════════════
+function renderTasks() {
+  var l = document.getElementById('tkList');
+  if (!tasks.length) {
+    l.innerHTML = '<div class="empty">আজকের কাজ যোগ করুন ☝️</div>';
+    return;
+  }
+  l.innerHTML = '';
+  for (var i=0; i<tasks.length; i++) {
+    (function(idx){
+      var t   = tasks[idx];
+      var div = document.createElement('div');
+      div.className = 'trow'+(t.done?' done':'');
+      div.innerHTML =
+        '<div class="pdot p'+t.pri+'"></div>' +
+        '<div class="ttxt">'+t.text+'</div>' +
+        '<button class="tdel">✕</button>';
+      div.querySelector('.tdel').addEventListener('click', function(){ delTask(idx); });
+      div.addEventListener('click', function(e){
+        if (!e.target.classList.contains('tdel')) toggleTask(idx);
+      });
+      l.appendChild(div);
+    })(i);
+  }
+}
+
+function addTask() {
+  var v = document.getElementById('tkIn').value.trim();
+  if (!v) return;
+  tasks.push({ text:v, pri:document.getElementById('tkPri').value, done:false });
+  document.getElementById('tkIn').value = '';
+  renderTasks(); saveTasks(); renderProgress();
+}
+
+function toggleTask(i) {
+  tasks[i].done = !tasks[i].done;
+  if (tasks[i].done) celebrate();
+  renderTasks(); saveTasks(); renderProgress();
+}
+
+function delTask(i) {
+  tasks.splice(i,1);
+  renderTasks(); saveTasks(); renderProgress();
+}
+
+// ══ PROGRESS ═════════════════════════════════════
+function renderProgress() {
+  var total=0, done=0;
+  // namaz
+  for (var i=0; i<PRAYERS.length; i++) { total++; if (namazDone[PRAYERS[i].id]) done++; }
+  // fixed habits
+  var lists = [{d:IBADAH,p:'ib'},{d:QURAN,p:'qr'},{d:HEALTH,p:'hl'}];
+  for (var j=0; j<lists.length; j++) {
+    var d=lists[j].d, p=lists[j].p;
+    for (var k=0; k<d.length; k++) { total++; if (ST[p+'_'+d[k].id]) done++; }
+  }
+  // customs
+  for (var c=0; c<customs.length; c++) { total++; if (ST['cu_'+c]) done++; }
+  // tasks
+  for (var t=0; t<tasks.length; t++) { total++; if (tasks[t].done) done++; }
+
+  var pct = total>0 ? Math.round((done/total)*100) : 0;
+  document.getElementById('rPct').textContent  = bn(pct)+'%';
+  document.getElementById('sDone').textContent  = bn(done);
+  document.getElementById('sTotal').textContent = bn(total);
+  document.getElementById('rf').style.strokeDashoffset = 220-(pct/100)*220;
+
+  var msgs = [
+    {m:90, t:'"মাশাআল্লাহ! অসাধারণ! আল্লাহ কবুল করুন 🌟"'},
+    {m:70, t:'"আলহামদুলিল্লাহ! চমৎকার চলছে! 💚"'},
+    {m:40, t:'"ভালো চেষ্টা! আরো একটু করুন 🤲"'},
+    {m:0,  t: QUOTES[new Date().getDay()%QUOTES.length]},
+  ];
+  for (var q=0; q<msgs.length; q++) {
+    if (pct >= msgs[q].m) { document.getElementById('progMsg').textContent = msgs[q].t; break; }
+  }
+  document.getElementById('sStreak').textContent = '🔥'+bn(parseInt(LS('md2_streak')||'1'));
+  localStorage.setItem('md2_day_'+today(), JSON.stringify({pct:pct,done:done,total:total}));
+}
+
+// ══ WEEK ═════════════════════════════════════════
+function renderWeek() {
+  var c    = document.getElementById('weekRow');
+  var days = ['রবি','সোম','মঙ্গ','বুধ','বৃহ','শুক্র','শনি'];
+  var now  = new Date();
+  var dow  = now.getDay();
+  c.innerHTML = '';
+  for (var i=0; i<7; i++) {
+    var d = new Date(now); d.setDate(now.getDate()-dow+i);
+    var ds = d.toISOString().split('T')[0];
+    var dd = LP(LS('md2_day_'+ds));
+    var cls = 'wday'+(i===dow?' today':'');
+    if (dd && dd.pct) cls += dd.pct>=80?' great': dd.pct>=50?' good':'';
+    var div = document.createElement('div');
+    div.className = cls;
+    div.innerHTML = '<div class="wday-l">'+days[d.getDay()]+'</div><div class="wdn">'+bn(d.getDate())+'</div><div class="wdot"></div>';
+    c.appendChild(div);
+  }
+}
+
+// ══ PASSWORD SYSTEM ══════════════════════════════
+// ⚠️ এখানে পাসওয়ার্ড যোগ বা বাদ দিন
+var VALID_PASSWORDS = [
+  'amal2026',
+  'muslim786',
+  'tracker99',
+  'ibadah01',
+  'namaz786',
+  // নতুন পাসওয়ার্ড যোগ করতে এখানে লিখুন:
+  // 'newpass123',
+];
+
+var PW_EXPIRY_DAYS = 30; // কতদিন মনে রাখবে
+
+function checkPasswordOnLoad() {
+  var saved = localStorage.getItem('amal_pw_ok');
+  var expiry = localStorage.getItem('amal_pw_exp');
+  if (saved && expiry && Date.now() < parseInt(expiry)) {
+    document.getElementById('pwGate').style.display = 'none';
+    return;
+  }
+  document.getElementById('pwGate').style.display = 'flex';
+}
+
+function checkPassword() {
+  var input = document.getElementById('pwInput').value.trim().toLowerCase();
+  var err = document.getElementById('pwErr');
+  var inp = document.getElementById('pwInput');
+
+  if (!input) {
+    err.textContent = '⚠️ পাসওয়ার্ড খালি রাখা যাবে না';
+    inp.classList.add('error');
+    setTimeout(function(){ inp.classList.remove('error'); }, 500);
+    return;
+  }
+
+  var valid = false;
+  for (var i = 0; i < VALID_PASSWORDS.length; i++) {
+    if (input === VALID_PASSWORDS[i].toLowerCase()) { valid = true; break; }
+  }
+
+  if (valid) {
+    var expiry = Date.now() + (PW_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+    localStorage.setItem('amal_pw_ok', '1');
+    localStorage.setItem('amal_pw_exp', String(expiry));
+    document.getElementById('pwGate').style.display = 'none';
+    err.textContent = '';
+  } else {
+    err.textContent = '❌ পাসওয়ার্ড ভুল! আবার চেষ্টা করুন।';
+    inp.classList.add('error');
+    inp.value = '';
+    setTimeout(function(){ inp.classList.remove('error'); }, 500);
+  }
+}
+
+// ══ HIJRI CALENDAR ═══════════════════════════════
+function toHijri(date) {
+  var JD = Math.floor((date.getTime()/86400000) + 2440587.5);
+  var Z = JD; var f = 0;
+  var A = Math.floor((Z-1867216.25)/36524.25);
+  A = Z + 1 + A - Math.floor(A/4);
+  var B = A + 1524;
+  var C = Math.floor((B-122.1)/365.25);
+  var D = Math.floor(365.25*C);
+  var E = Math.floor((B-D)/30.6001);
+  var day = B - D - Math.floor(30.6001*E);
+  var month = E < 14 ? E-1 : E-13;
+  var year = month > 2 ? C-4716 : C-4715;
+  // Gregorian to Julian Day
+  var JDG = JD;
+  // Convert JD to Hijri
+  var l = JDG - 1948440 + 10632;
+  var n = Math.floor((l-1)/10631);
+  l = l - 10631*n + 354;
+  var J = Math.floor((10985-l)/5316)*Math.floor(50*l/17719) +
+          Math.floor(l/5670)*Math.floor(43*l/15238);
+  l = l - Math.floor((30-J)/15)*Math.floor(17719*J/50) -
+      Math.floor(J/16)*Math.floor(15238*J/43) + 29;
+  var hYear = 30*n + J - 30;
+  var hMonth = Math.floor(24*l/709);
+  var hDay = l - Math.floor(709*hMonth/24);
+  return {d:hDay, m:hMonth, y:hYear};
+}
+
+function hijriMonthName(m) {
+  var names = ['','মুহররম','সফর','রবিউল আউয়াল','রবিউস সানি','জমাদিউল আউয়াল','জমাদিউস সানি','রজব','শাবান','রমযান','শাওয়াল','যুলকাদাহ','যুলহিজ্জাহ'];
+  return names[m] || '';
+}
+
+function getSpecialDayNote(now) {
+  var dow = now.getDay();
+  var h = toHijri(now);
+  var notes = [];
+  if (dow === 5) notes.push('🕌 আজ জুমার দিন — বেশি বেশি দুরূদ পড়ুন!');
+  if (h.m === 8 && h.d === 15) notes.push('🌙 আজ শবে বরাত — ইবাদতে মনোযোগ দিন!');
+  if (h.m === 9 && h.d >= 21 && h.d <= 29 && dow === 5) notes.push('⭐ রমযানের শেষ দশকে শবে কদর তালাশ করুন!');
+  if (h.m === 9) notes.push('🌙 পবিত্র রমযান মাস চলছে');
+  if (h.m === 12 && h.d >= 8 && h.d <= 10) notes.push('🕋 আরাফাত ও কুরবানির মৌসুম!');
+  return notes;
+}
+
+// ══ DATE ═════════════════════════════════════════
+function renderDate() {
+  var now    = new Date();
+  var days   = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+  var months = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  var h = toHijri(now);
+  var hStr = bn(h.d)+' '+hijriMonthName(h.m)+' '+bn(h.y)+' হিজরি';
+  document.getElementById('hDate').innerHTML =
+    days[now.getDay()]+'<br>'+bn(now.getDate())+' '+months[now.getMonth()]+' '+bn(now.getFullYear())+'<br><span style="font-size:10px;color:rgba(255,248,220,0.7)">'+hStr+'</span>';
+
+  // Special day banner
+  var notes = getSpecialDayNote(now);
+  var banner = document.getElementById('specialDayBanner');
+  if (banner) {
+    if (notes.length > 0) {
+      banner.innerHTML = notes.map(function(n){ return '<div class="sday-note">'+n+'</div>'; }).join('');
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+}
+
+function renderDua() {
+  var d = DUAS[new Date().getDay()%DUAS.length];
+  document.getElementById('duaAr').textContent = d.ar;
+  document.getElementById('duaBn').textContent = d.bn;
+}
+
+// ══ ALARM ════════════════════════════════════════
+function openAlarmModal() {
+  reqNotif();
+  renderAlarmRows();
+  document.getElementById('alarmOverlay').classList.add('show');
+}
+
+function closeAlarmModal() {
+  document.getElementById('alarmOverlay').classList.remove('show');
+}
+
+function renderAlarmRows() {
+  var html = '';
+  for (var i=0; i<PRAYERS.length; i++) {
+    var p = PRAYERS[i];
+    var t = getPT(p.id);
+    var chk = alarms[p.id] ? 'checked' : '';
+    html += '<div class="al-row">' +
+            '<div class="al-left"><span class="al-name">'+p.name+'</span><span class="al-time">⏰ '+t+'</span></div>' +
+            '<label class="toggle"><input type="checkbox" id="alc_'+p.id+'" '+chk+'><span class="tslider"></span></label>' +
+            '</div>';
+  }
+  document.getElementById('alarmRows').innerHTML = html;
+}
+
+function saveAlarms() {
+  for (var i=0; i<PRAYERS.length; i++) {
+    var el = document.getElementById('alc_'+PRAYERS[i].id);
+    if (el) alarms[PRAYERS[i].id] = el.checked;
+  }
+  saveST();
+  closeAlarmModal();
+  renderNameazGrid();
+  renderPrayerStrip();
+  alert('✓ আলার্ম সেভ হয়েছে!');
+}
+
+function reqNotif() {
+  if (!('Notification' in window)) return;
+  var box = document.getElementById('notifBox');
+  if (Notification.permission === 'granted') {
+    box.style.background='#E8F5EE'; box.style.borderColor='#C8E6C9'; box.style.color='#1B5E35';
+    box.textContent = '✅ Notification চালু আছে। আলার্ম কাজ করবে।';
+  } else if (Notification.permission !== 'denied') {
+    Notification.requestPermission().then(function(p){ if(p==='granted') reqNotif(); });
+  }
+}
+
+function checkAlarms() {
+  var now = new Date();
+  var cur = (now.getHours()<10?'0':'')+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+  var fk  = 'md2_afired_'+today();
+  var fired = LP(LS(fk));
+  for (var i=0; i<PRAYERS.length; i++) {
+    var p = PRAYERS[i];
+    if (!alarms[p.id]) continue;
+    var t = pTimes[p.id];
+    if (!t || t==='--:--') continue;
+    var pts = t.split(':');
+    var ph=parseInt(pts[0]), pm=parseInt(pts[1])-5;
+    if (pm<0) { ph--; pm+=60; }
+    if (ph<0) ph+=24;
+    var at = (ph<10?'0':'')+ph+':'+(pm<10?'0':'')+pm;
+    if (cur===at && !fired[p.id]) {
+      fired[p.id]=true;
+      localStorage.setItem(fk,JSON.stringify(fired));
+      ringAlarm(p);
+    }
+  }
+}
+
+function ringAlarm(p) {
+  if (Notification.permission==='granted') {
+    new Notification('🕌 '+p.name+'ের সময় হচ্ছে!', {body:'৫ মিনিট পরে '+p.name+' নামাজ — আল্লাহু আকবার!'});
+  }
+  document.getElementById('alarmTitle').textContent = p.name+'ের সময় হচ্ছে!';
+  document.getElementById('alarmDesc').textContent  = getPT(p.id)+' — আল্লাহু আকবার! প্রস্তুতি নিন।';
+  document.getElementById('alarmScr').classList.add('show');
+  playSound();
+  speakBangla(p.name + 'ের নামাজের সময় হতে পাঁচ মিনিট বাকি। আল্লাহু আকবার।');
+}
+
+function dismissAlarm() { document.getElementById('alarmScr').classList.remove('show'); }
+
+function playSound() {
+  try {
+    var ctx = new (window.AudioContext||window.webkitAudioContext)();
+    var notes = [[440,0,.3],[494,.35,.3],[523,.7,.5],[523,1.4,.3],[494,1.75,.3],[440,2.1,.6],[392,2.9,.4],[440,3.4,.8]];
+    for (var i=0; i<notes.length; i++) {
+      (function(f,st,d){
+        var o=ctx.createOscillator(), g=ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.frequency.value=f; o.type='sine';
+        g.gain.setValueAtTime(0, ctx.currentTime+st);
+        g.gain.linearRampToValueAtTime(0.25, ctx.currentTime+st+0.05);
+        g.gain.linearRampToValueAtTime(0, ctx.currentTime+st+d);
+        o.start(ctx.currentTime+st); o.stop(ctx.currentTime+st+d+0.1);
+      })(notes[i][0], notes[i][1], notes[i][2]);
+    }
+  } catch(e) {}
+}
+
+// ══ CELEBRATE ════════════════════════════════════
+function celebrate() {
+  var el = document.getElementById('cel');
+  var emojis = ['✨','🌙','⭐','💚','🕌','🤲','📿'];
+  el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  el.style.display = 'block';
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = 'pop 1s ease forwards';
+  setTimeout(function(){ el.style.display='none'; }, 1100);
+}
+
+// ══ DUA MODAL ════════════════════════════════════
+var duaCat = 'morning';
+function openDuaModal() {
+  document.getElementById('duaOverlay').classList.add('show');
+  renderDuaModal();
+}
+function closeDuaModal() {
+  document.getElementById('duaOverlay').classList.remove('show');
+}
+function setDuaCat(cat) {
+  duaCat = cat;
+  document.querySelectorAll('.dcat-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('dcat_'+cat).classList.add('active');
+  renderDuaModal();
+}
+function renderDuaModal() {
+  var list = DUAS_ALL[duaCat] || [];
+  var html = '';
+  for (var i=0; i<list.length; i++) {
+    var d = list[i];
+    html += '<div class="dua-card">'+
+      '<div class="dua-ar">'+d.ar+'</div>'+
+      (d.uc ? '<div class="dua-uc">'+d.uc+'</div>' : '')+
+      '<div class="dua-bn">অর্থ: '+d.bn+'</div>'+
+      '</div>';
+  }
+  document.getElementById('duaList').innerHTML = html || '<div class="empty">এই ক্যাটাগরিতে দোয়া নেই।</div>';
+}
+
+// ══ PDF REPORT ════════════════════════════════════
+function makeEl(tag, css, txt) {
+  var el = document.createElement(tag);
+  if (css) el.style.cssText = css;
+  if (txt !== undefined) el.textContent = txt;
+  return el;
+}
+function makeTh(txt) {
+  return makeEl('th', 'background:#1B5E35;color:white;padding:9px;text-align:left;font-size:13px;', txt);
+}
+function makeTd(txt, color) {
+  return makeEl('td', 'padding:8px;border-bottom:1px solid #eee;font-size:13px;' + (color ? 'color:'+color+';font-weight:bold;' : ''), txt);
+}
+function makeRow(cells) {
+  var tr = document.createElement('tr');
+  for (var i=0; i<cells.length; i++) tr.appendChild(cells[i]);
+  return tr;
+}
+function makeTable(headers, rows) {
+  var tbl = makeEl('table', 'width:100%;border-collapse:collapse;margin:8px 0;');
+  var htr = document.createElement('tr');
+  for (var i=0; i<headers.length; i++) htr.appendChild(makeTh(headers[i]));
+  tbl.appendChild(htr);
+  for (var j=0; j<rows.length; j++) tbl.appendChild(makeRow(rows[j]));
+  return tbl;
+}
+function downloadPDFReport() {
+  var now = new Date();
+  var days = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+  var months = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  var dateStr = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+
+  var namazCount = 0;
+  for (var p=0; p<PRAYERS.length; p++) { if (namazDone[PRAYERS[p].id]) namazCount++; }
+
+  var totalDone = 0, totalAll = 0;
+  var lists2 = [{d:IBADAH,p:'ib'},{d:QURAN,p:'qr'},{d:HEALTH,p:'hl'}];
+  var habitTableRows = [];
+  for (var j=0; j<lists2.length; j++) {
+    var d2=lists2[j].d, p2=lists2[j].p;
+    for (var k=0; k<d2.length; k++) {
+      totalAll++;
+      var done2 = !!ST[p2+'_'+d2[k].id];
+      if (done2) totalDone++;
+      habitTableRows.push([makeTd(d2[k].em+' '+d2[k].name), makeTd(done2?'✓ সম্পন্ন':'✗ বাকি', done2?'#1B5E35':'#c62828')]);
+    }
+  }
+
+  var pct = totalAll>0 ? Math.round(((namazCount+totalDone)/(PRAYERS.length+totalAll))*100) : 0;
+
+  var namazTableRows = [];
+  for (var nr=0; nr<PRAYERS.length; nr++) {
+    var np2=PRAYERS[nr], nd2=!!namazDone[np2.id];
+    namazTableRows.push([makeTd(np2.name), makeTd(getPT(np2.id)), makeTd(nd2?'✓ আদায়':'✗ বাকি', nd2?'#1B5E35':'#c62828')]);
+  }
+
+  // Overlay
+  var ov = makeEl('div', 'position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:9999;overflow-y:auto;padding:20px 16px;box-sizing:border-box;');
+
+  var btnClose = makeEl('button', 'position:fixed;top:10px;right:10px;background:#c62828;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer;z-index:10000;', '✕ বন্ধ করুন');
+  btnClose.addEventListener('click', function(){ ov.parentNode.removeChild(ov); });
+
+  var btnPrint = makeEl('button', 'position:fixed;top:10px;right:130px;background:#1B5E35;color:#FFD54F;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer;z-index:10000;', '🖨️ প্রিন্ট / PDF');
+  btnPrint.addEventListener('click', function(){ window.print(); });
+
+  var wrap = makeEl('div', 'max-width:680px;margin:0 auto;padding-top:52px;font-family:Arial,sans-serif;');
+
+  var h1 = makeEl('h1', 'color:#1B5E35;border-bottom:3px solid #D4AF37;padding-bottom:10px;font-size:22px;', '🕌 আমার দৈনিক আমল রিপোর্ট');
+  var meta = makeEl('p', 'color:#666;font-size:13px;margin-bottom:14px;', 'তারিখ: '+dateStr+' | কোরআন: '+quranP+' পৃষ্ঠা আজ');
+
+  var scorebox = makeEl('div', 'background:#E8F5EE;border-radius:8px;padding:14px;margin:12px 0;border:1px solid #C8E6C9;text-align:center;');
+  scorebox.appendChild(makeEl('div', 'font-size:50px;font-weight:bold;color:#1B5E35;line-height:1.2;', pct+'%'));
+  scorebox.appendChild(makeEl('div', 'color:#555;font-size:13px;margin-top:4px;', 'আজকের সামগ্রিক অগ্রগতি'));
+
+  var h2namaz = makeEl('h2', 'color:#1B5E35;font-size:15px;margin-top:18px;', '🕌 নামাজ ('+namazCount+'/'+PRAYERS.length+')');
+  var h2habit = makeEl('h2', 'color:#1B5E35;font-size:15px;margin-top:18px;', '📿 ইবাদত ও অভ্যাস ('+totalDone+'/'+totalAll+')');
+  var h2tas   = makeEl('h2', 'color:#1B5E35;font-size:15px;margin-top:18px;', '📖 তাসবিহ কাউন্টার');
+
+  var tasbihRows = [
+    [makeTd('সুবহানাল্লাহ'),   makeTd(tasbih[0]+'/33')],
+    [makeTd('আলহামদুলিল্লাহ'), makeTd(tasbih[1]+'/33')],
+    [makeTd('আল্লাহু আকবার'),  makeTd(tasbih[2]+'/34')]
+  ];
+
+  var footer = makeEl('div', 'margin-top:24px;text-align:center;color:#999;font-size:11px;border-top:1px solid #ddd;padding-top:12px;', 'আমার দৈনিক আমল অ্যাপ দ্বারা তৈরি • আল্লাহ আমাদের সকল আমল কবুল করুন। আমিন।');
+
+  wrap.appendChild(h1);
+  wrap.appendChild(meta);
+  wrap.appendChild(scorebox);
+  wrap.appendChild(h2namaz);
+  wrap.appendChild(makeTable(['নামাজ','সময়','অবস্থা'], namazTableRows));
+  wrap.appendChild(h2habit);
+  wrap.appendChild(makeTable(['আমল','অবস্থা'], habitTableRows));
+  wrap.appendChild(h2tas);
+  wrap.appendChild(makeTable(['তাসবিহ','সংখ্যা'], tasbihRows));
+  wrap.appendChild(footer);
+
+  ov.appendChild(btnClose);
+  ov.appendChild(btnPrint);
+  ov.appendChild(wrap);
+  document.body.appendChild(ov);
+}
+
+// ══ RESET ════════════════════════════════════════
+function resetDay() {
+  if (!confirm('আজকের সব আমল রিসেট করবেন?')) return;
+  ST={}; namazDone={}; tasbih=[0,0,0]; tasks=[]; quranP=0;
+  saveST(); saveTasks();
+  renderNameazGrid(); renderPrayerStrip();
+  renderHabitList('ibadahList',IBADAH,'ib');
+  renderHabitList('quranList',QURAN,'qr');
+  renderHabitList('healthList',HEALTH,'hl');
+  renderCustoms(); renderTasks();
+  renderTasbih(); renderQuranBar(); renderProgress();
+}
+
+// ══ PWA INSTALL ══════════════════════════════════
+var deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  var btn = document.getElementById('installBtn');
+  if (btn) btn.style.display = 'block';
+});
+
+window.addEventListener('appinstalled', function() {
+  var btn = document.getElementById('installBtn');
+  if (btn) btn.style.display = 'none';
+  deferredPrompt = null;
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(result) {
+      if (result.outcome === 'accepted') {
+        var btn = document.getElementById('installBtn');
+        if (btn) btn.style.display = 'none';
+      }
+      deferredPrompt = null;
+    });
+  } else {
+    alert('📲 ইন্সটল করতে:\n\nChrome এ উপরে ডানে ⋮ চাপুন\n→ "Add to Home Screen" বা "Install App" বাছুন');
+  }
+}
+
+// ══ SERVICE WORKER REGISTER ══════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js')
+      .then(function(reg){ console.log('SW registered'); })
+      .catch(function(err){ console.log('SW failed:', err); });
+  });
+}
+
+// ══ HADITH DATA ══════════════════════════════════
+var HADITHS = [
+  {ar:'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ', bn:'প্রতিটি কাজ নিয়তের উপর নির্ভরশীল। প্রত্যেকে তাই পাবে যা সে নিয়ত করেছে।', src:'বুখারি ও মুসলিম'},
+  {ar:'الطَّهُورُ شَطْرُ الإِيمَانِ', bn:'পবিত্রতা ঈমানের অর্ধেক।', src:'মুসলিম'},
+  {ar:'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ', bn:'তোমাদের মধ্যে সর্বোত্তম সে যে কোরআন শিখে এবং অন্যকে শেখায়।', src:'বুখারি'},
+  {ar:'الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ', bn:'মুসলিম সে যার হাত ও মুখ থেকে অন্য মুসলিম নিরাপদ।', src:'বুখারি'},
+  {ar:'مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا', bn:'যে ঈমান ও সওয়াবের আশায় রমযানের রোজা রাখে তার আগের সব গোনাহ মাফ হয়।', src:'বুখারি ও মুসলিম'},
+  {ar:'أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا', bn:'আল্লাহর কাছে সবচেয়ে প্রিয় আমল হলো যা নিয়মিত করা হয়, যদিও সামান্য হোক।', src:'বুখারি'},
+  {ar:'الدُّنْيَا سِجْنُ الْمُؤْمِنِ وَجَنَّةُ الْكَافِرِ', bn:'দুনিয়া মুমিনের জন্য কারাগার এবং কাফিরের জন্য জান্নাত।', src:'মুসলিম'},
+  {ar:'مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ', bn:'যে আল্লাহ ও পরকালে বিশ্বাস রাখে, সে যেন ভালো কথা বলে অথবা চুপ থাকে।', src:'বুখারি ও মুসলিম'},
+  {ar:'لاَ يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ', bn:'তোমাদের কেউ পূর্ণ মুমিন হবে না যতক্ষণ না সে তার ভাইয়ের জন্য তাই পছন্দ করে যা নিজের জন্য পছন্দ করে।', src:'বুখারি ও মুসলিম'},
+  {ar:'إِنَّ اللَّهَ لاَ يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ', bn:'আল্লাহ তোমাদের চেহারা ও সম্পদ দেখেন না, বরং তিনি তোমাদের হৃদয় ও কাজ দেখেন।', src:'মুসলিম'},
+];
+var hadithIdx = new Date().getDay() % 10;
+
+function renderHadith() {
+  var h = HADITHS[hadithIdx];
+  var ar = document.getElementById('hadithAr');
+  var bn2 = document.getElementById('hadithBn');
+  var src = document.getElementById('hadithSrc');
+  if (ar) ar.textContent = h.ar;
+  if (bn2) bn2.textContent = h.bn;
+  if (src) src.textContent = '— ' + h.src;
+}
+function nextHadith() { hadithIdx = (hadithIdx+1) % HADITHS.length; renderHadith(); }
+function prevHadith() { hadithIdx = (hadithIdx-1+HADITHS.length) % HADITHS.length; renderHadith(); }
+function renderHadithFull() {
+  var el = document.getElementById('hadithFullList');
+  if (!el) return;
+  var html = '';
+  for (var i=0; i<HADITHS.length; i++) {
+    var h = HADITHS[i];
+    html += '<div style="background:#F5F0FF;border-radius:12px;border:1px solid #E1BEE7;padding:14px;margin-bottom:10px;">'+
+      '<div style="font-family:Amiri,serif;font-size:18px;color:#4A148C;direction:rtl;text-align:right;line-height:2;display:block;margin-bottom:6px;">'+h.ar+'</div>'+
+      '<div style="font-size:13px;color:#555;line-height:1.7;">'+h.bn+'</div>'+
+      '<div style="font-size:11px;color:#B8860B;margin-top:6px;font-weight:600;">— '+h.src+'</div>'+
+      '</div>';
+  }
+  el.innerHTML = html;
+}
+
+// ══ PAGE NAVIGATION ══════════════════════════════
+function goPage(page) {
+  var pages = ['home','hadith','profile'];
+  for (var i=0; i<pages.length; i++) {
+    var el = document.getElementById('page_'+pages[i]);
+    if (el) el.classList.toggle('active', pages[i]===page);
+    var btn = document.getElementById('bn_'+pages[i]);
+    if (btn) btn.classList.toggle('active', pages[i]===page);
+  }
+  if (page==='hadith') renderHadithFull();
+  if (page==='profile') loadProfile();
+  window.scrollTo(0,0);
+}
+
+// ══ PROFILE ══════════════════════════════════════
+function saveProfile() {
+  var name = document.getElementById('profileNameIn').value.trim();
+  var city = document.getElementById('profileCityIn').value.trim();
+  if (name) {
+    localStorage.setItem('amal_uname', name);
+    var nd = document.getElementById('profileNameDisplay');
+    if (nd) nd.textContent = name;
+    var sub = document.getElementById('headerSub');
+    if (sub) sub.textContent = 'আস্সালামু আলাইকুম, ' + name + '! 🌙';
+  }
+  if (city) localStorage.setItem('amal_ucity', city);
+  alert('✓ প্রোফাইল সেভ হয়েছে!');
+}
+function loadProfile() {
+  var name = localStorage.getItem('amal_uname') || '';
+  var city = localStorage.getItem('amal_ucity') || '';
+  var nameIn = document.getElementById('profileNameIn');
+  var cityIn = document.getElementById('profileCityIn');
+  var nd = document.getElementById('profileNameDisplay');
+  if (nameIn && name) nameIn.value = name;
+  if (cityIn && city) cityIn.value = city;
+  if (nd && name) nd.textContent = name;
+  var streak = parseInt(localStorage.getItem('md2_streak')||'0');
+  var days = 0;
+  for (var k in localStorage) { if (k && k.indexOf('md2_day_')===0) days++; }
+  var namazToday = 0;
+  for (var p=0; p<PRAYERS.length; p++) { if (namazDone[PRAYERS[p].id]) namazToday++; }
+  var sd = document.getElementById('statDays'); if (sd) sd.textContent = bn(days);
+  var ss = document.getElementById('statStreak'); if (ss) ss.textContent = bn(streak);
+  var sn = document.getElementById('statNamaz'); if (sn) sn.textContent = bn(namazToday);
+  var dc = document.getElementById('darkCheck');
+  if (dc) dc.checked = document.body.classList.contains('dark-mode');
+  var vc = document.getElementById('voiceCheck');
+  if (vc) vc.checked = localStorage.getItem('amal_voice')==='1';
+}
+
+// ══ DARK MODE ════════════════════════════════════
+function toggleDark() {
+  document.body.classList.toggle('dark-mode');
+  var isDark = document.body.classList.contains('dark-mode');
+  localStorage.setItem('amal_dark', isDark?'1':'0');
+  var btn = document.getElementById('darkBtn');
+  if (btn) btn.textContent = isDark ? '☀️ লাইট' : '🌙 ডার্ক';
+  var dc = document.getElementById('darkCheck');
+  if (dc) dc.checked = isDark;
+}
+function initDark() {
+  if (localStorage.getItem('amal_dark')==='1') {
+    document.body.classList.add('dark-mode');
+    var btn = document.getElementById('darkBtn');
+    if (btn) btn.textContent = '☀️ লাইট';
+  }
+}
+
+// ══ VOICE ════════════════════════════════════════
+function saveVoice() {
+  var vc = document.getElementById('voiceCheck');
+  localStorage.setItem('amal_voice', vc && vc.checked ? '1' : '0');
+}
+function speakBangla(text) {
+  if (localStorage.getItem('amal_voice') !== '1') return;
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  var msg = new SpeechSynthesisUtterance(text);
+  msg.lang = 'bn-BD';
+  msg.rate = 0.85;
+  window.speechSynthesis.speak(msg);
+}
+
+// ══ LOGOUT ═══════════════════════════════════════
+function doLogout() {
+  if (!confirm('লগআউট করবেন? পাসওয়ার্ড আবার দিতে হবে।')) return;
+  localStorage.removeItem('amal_pw_ok');
+  localStorage.removeItem('amal_pw_exp');
+  location.reload();
+}
+
+// ══ INIT DARK + PROFILE NAME ═════════════════════
+initDark();
+var _un = localStorage.getItem('amal_uname');
+if (_un) {
+  var _sub = document.getElementById('headerSub');
+  if (_sub) _sub.textContent = 'আস্সালামু আলাইকুম, ' + _un + '! 🌙';
+}
+
+// ══ START ════════════════════════════════════════
+init();
+renderHadith();
+</script>
+</body>
+</html>
