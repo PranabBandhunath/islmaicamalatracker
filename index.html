@@ -1801,5 +1801,10 @@ if (_un) {
 init();
 renderHadith();
 </script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
+}
+</script>
 </body>
 </html>

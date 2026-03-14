@@ -1,0 +1,25 @@
+{
+  "name": "আমার দৈনিক আমল",
+  "short_name": "দৈনিক আমল",
+  "description": "ইসলামিক দৈনিক আমল ট্র্যাকার",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1B5E35",
+  "theme_color": "#1B5E35",
+  "orientation": "portrait",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192x192/1B5E35/ffffff?text=আমল",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://via.placeholder.com/512x512/1B5E35/ffffff?text=আমল",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
